@@ -234,3 +234,34 @@ if set -q proxy_port[1]
     abbr -a proxy "export http{,s}_proxy=http://127.0.0.1:$proxy_port"
 end
 abbr -a unproxy 'set -e http_proxy https_proxy'
+
+function mihomo-tun --description 'Toggle Mihomo TUN mode and restart the user service'
+    set -l config "$HOME/.config/mihomo/config.yaml"
+    set -l tmp (mktemp -- "$config.XXXXXX"); or return 1
+
+    set -l changed_lines (MIHOMO_TUN_TMP="$tmp" perl -0777 -ne '
+        my @tun = /^tun:[ \t]*(?:#[^\r\n]*)?\r?\n((?:[ \t].*\n?|\r?\n|\#.*\n?)*)/mg;
+        unless (@tun == 1 && $tun[0] =~ /^( +)[^ \t#\r\n]/m) {
+            die "Expected one top-level tun block\n";
+        }
+        my $indent = $1;
+        my $block = $tun[0];
+        my $enable_line;
+        my $count = $block =~ s/^(\Q$indent\Eenable:[ \t]*)(true|false)([ \t]*(?:#[^\r\n]*)?)(?=\r?$)/$enable_line = $1 . ($2 eq "true" ? "false" : "true") . $3/meg;
+        die "Expected one tun.enable boolean\n" unless $count == 1;
+        s/(^tun:[^\n]*\n)\Q$tun[0]\E/$1$block/m or die "Could not replace tun block\n";
+        my $header = $1;
+        $header =~ s/\r?\n$//;
+        open my $out, ">", $ENV{MIHOMO_TUN_TMP} or die "Could not open temporary config: $!\n";
+        print {$out} $_ or die "Could not write updated config: $!\n";
+        close $out or die "Could not close updated config: $!\n";
+        print "$header\n$enable_line\n";
+    ' < "$config")
+    if test $status -eq 0; and test -s "$tmp"; and chmod --reference="$config" -- "$tmp"; and mv -- "$tmp" "$config"
+        printf '%s\n' $changed_lines
+        command systemctl --user restart mihomo
+    else
+        rm -- "$tmp"
+        return 1
+    end
+end
