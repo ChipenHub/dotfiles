@@ -214,6 +214,7 @@ Home links:
 - `kitty`
 - `nnn`
 - `nvim`
+- `opencode` (only `opencode.jsonc`; runtime state stays local)
 - `tmux`
 
 ## OMP
@@ -248,6 +249,14 @@ installer.
 `settings.json` (such as `altScreenMode: "always"` and `showThinking: false`),
 OAuth credentials, conversations, databases, caches, and logs remain local and
 are excluded from Git.
+
+## OpenCode
+
+`.config/opencode/opencode.jsonc` is the global OpenCode config. It loads
+`.agents/AGENTS.md` as shared instructions and `.agents/skills` as the skill
+source, so OpenCode follows the same guidance as the other agent CLIs.
+`./.install.sh opencode` links only that file; credentials, `service.json`, and
+other runtime state under `~/.config/opencode` stay local.
 
 ## Open paths in a chosen tmux pane
 

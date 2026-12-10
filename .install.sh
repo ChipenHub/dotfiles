@@ -31,6 +31,11 @@ gemini_links=(
   .gemini/config/skills
 )
 
+# OpenCode keeps credentials and runtime state in ~/.config/opencode; link only managed configuration.
+opencode_links=(
+  .config/opencode/opencode.jsonc
+)
+
 # 安装到 $HOME/.config 下的目标，对应仓库里的 .config/<name>。
 config_links=(
   fish
@@ -72,6 +77,7 @@ if [ "$#" -eq 0 ]; then
   for name in "${config_links[@]}"; do
     printf '  %s -> ~/.config/%s\n' "$name" "$name"
   done
+  printf '  opencode -> ~/.config/opencode/opencode.jsonc\n'
   exit 0
 fi
 
@@ -79,7 +85,7 @@ if [ "$#" -ne 1 ] || [ "$1" != all ]; then
   selected_paths=()
   for target in "$@"; do
     matched=false
-    for name in "${home_links[@]}" "${config_links[@]/#/.config/}"; do
+    for name in "${home_links[@]}" "${config_links[@]/#/.config/}" .config/opencode; do
       key="${name#.}"
       key="${key#config/}"
       [ "$name" != .gitconfig.shared ] || key=git
@@ -87,6 +93,7 @@ if [ "$#" -ne 1 ] || [ "$1" != all ]; then
         paths=("$name")
         [ "$name" != .omp ] || paths=("${omp_links[@]}")
         [ "$name" != .gemini ] || paths=("${gemini_links[@]}")
+        [ "$name" != .config/opencode ] || paths=("${opencode_links[@]}")
         for path in "${paths[@]}"; do
           if [ -e "$HOME/$path" ] || [ -L "$HOME/$path" ]; then
             if [ ! -L "$HOME/$path" ] || [ "$(readlink "$HOME/$path")" != "$dotfiles_dir/$path" ]; then
@@ -226,6 +233,6 @@ stow \
   "${ignore_args[@]}" \
   .
 
-bash "$dotfiles_dir/.install.sh" omp gemini
+bash "$dotfiles_dir/.install.sh" omp gemini opencode
 
 install_git_include
