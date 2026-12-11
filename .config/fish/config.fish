@@ -221,12 +221,14 @@ switch (uname -s)
     case Darwin
         # Added by Antigravity CLI installer
         set -gx PATH "/Users/chipenjiang/.local/bin" $PATH
+
         set proxy_port 7897
     case Linux
         set -gx PATH "/home/Chipen/.local/bin" $PATH
+
         set proxy_port 7890
     case '*'
-        echo "are you kidding?"
+        echo "Don't tell me you are using Windows..."
 end
 
 # Local proxy
@@ -265,3 +267,6 @@ function mihomo-tun --description 'Toggle Mihomo TUN mode and restart the user s
         return 1
     end
 end
+
+# pi
+abbr -a pi "http_proxy=http://127.0.0.1:$proxy_port https_proxy=http://127.0.0.1:$proxy_port pi"
