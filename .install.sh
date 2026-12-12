@@ -32,8 +32,10 @@ gemini_links=(
 )
 
 # OpenCode keeps credentials and runtime state in ~/.config/opencode; link only managed configuration.
+# AGENTS.md is the standard global instruction file, sourced from the shared .agents tree.
 opencode_links=(
   .config/opencode/opencode.jsonc
+  .config/opencode/AGENTS.md
 )
 
 # 安装到 $HOME/.config 下的目标，对应仓库里的 .config/<name>。
@@ -66,6 +68,14 @@ install_git_include() {
   fi
 }
 
+# Some installed files come from another repository path instead of the matching one.
+source_for() {
+  case "$1" in
+    .config/opencode/AGENTS.md) printf '%s\n' "$dotfiles_dir/.agents/AGENTS.md" ;;
+    *) printf '%s\n' "$dotfiles_dir/$1" ;;
+  esac
+}
+
 # Named targets install only their own links; no arguments only lists targets.
 if [ "$#" -eq 0 ]; then
   printf 'Usage: %s <target ... | all>\n' "$0"
@@ -77,7 +87,9 @@ if [ "$#" -eq 0 ]; then
   for name in "${config_links[@]}"; do
     printf '  %s -> ~/.config/%s\n' "$name" "$name"
   done
-  printf '  opencode -> ~/.config/opencode/opencode.jsonc\n'
+  for name in "${opencode_links[@]}"; do
+    printf '  opencode -> ~/%s\n' "$name"
+  done
   exit 0
 fi
 
@@ -96,7 +108,7 @@ if [ "$#" -ne 1 ] || [ "$1" != all ]; then
         [ "$name" != .config/opencode ] || paths=("${opencode_links[@]}")
         for path in "${paths[@]}"; do
           if [ -e "$HOME/$path" ] || [ -L "$HOME/$path" ]; then
-            if [ ! -L "$HOME/$path" ] || [ "$(readlink "$HOME/$path")" != "$dotfiles_dir/$path" ]; then
+            if [ ! -L "$HOME/$path" ] || [ "$(readlink "$HOME/$path")" != "$(source_for "$path")" ]; then
               printf 'Refusing to overwrite: %s\n' "$HOME/$path" >&2
               exit 1
             fi
@@ -115,9 +127,9 @@ if [ "$#" -ne 1 ] || [ "$1" != all ]; then
   for name in "${selected_paths[@]}"; do
     mkdir -p "$(dirname "$HOME/$name")"
     if [ ! -L "$HOME/$name" ]; then
-      ln -s "$dotfiles_dir/$name" "$HOME/$name"
+      ln -s "$(source_for "$name")" "$HOME/$name"
     fi
-    printf 'Linked: %s -> %s\n' "$HOME/$name" "$dotfiles_dir/$name"
+    printf 'Linked: %s -> %s\n' "$HOME/$name" "$(source_for "$name")"
     if [ "$name" = .gitconfig.shared ]; then
       install_git_include
     fi

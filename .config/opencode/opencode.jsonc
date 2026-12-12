@@ -1,8 +1,9 @@
 {
   "$schema": "https://opencode.ai/config.json",
 
-  // Shared guidance lives in ~/.agents, which is also linked as ~/.claude and ~/.codex.
-  "instructions": ["~/.agents/AGENTS.md"],
+  // Shared guidance is linked by .install.sh to the standard global path:
+  // ~/.config/opencode/AGENTS.md -> .agents/AGENTS.md, so OpenCode loads it automatically.
+  // The same tree is also linked as ~/.claude and ~/.codex.
 
   // Shared skills. OpenCode also discovers ~/.agents/skills automatically; listing
   // it here keeps the source explicit and gives it config-level precedence.
