@@ -1,0 +1,7 @@
+# Repo files that are not configuration to install.
+^/(?:\.agents|\.amazing|\.some\.configs|\.git|\.gitignore|\.install\.sh|README\.md)(?:/|$)
+
+# Generated files and local-only directories.
+__pycache__
+.*\.py[cod]
+.DS_Store

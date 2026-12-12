@@ -172,7 +172,7 @@ Based on `.config/nvim/lua/config/keymaps.lua` and `.config/nvim/lua/plugins/`. 
 
 ## Vim
 
-`.vimrc` provides a plugin-free subset of the Neovim shortcuts above. Install it with `./.install.sh vimrc`, then run `vim`.
+`.vimrc` provides a plugin-free subset of the Neovim shortcuts above. Run `./.install.sh` to install it along with the other managed configs, then run `vim`.
 
 - Shared keys: Insert/command-line Emacs editing, `Space w`, smart `q`, macro recording on `gq`, buffer navigation, tags navigation, and Visual indentation/line movement.
 - `Esc` saves modified named files in Normal, Insert, and Visual modes and clears search highlighting.
@@ -184,79 +184,22 @@ Based on `.config/nvim/lua/config/keymaps.lua` and `.config/nvim/lua/plugins/`. 
 Run from the repo root:
 
 ```bash
-./.install.sh              # List available targets without installing
-./.install.sh hammerspoon  # Install only Hammerspoon
-./.install.sh omp          # Link OMP keybindings and shared skills/extensions only
-./.install.sh gemini       # Link Antigravity keybindings and shared skills only
-./.install.sh tmux fish    # Install selected targets
-./.install.sh all          # Install / refresh the full whitelist
+./.install.sh
 ```
 
-The installer uses GNU Stow and only installs the selected targets from the explicit whitelist in `.install.sh`. Existing regular files must be backed up before installation; they are not overwritten.
+GNU Stow links every repository path except those listed in
+`.stow-local-ignore` into `$HOME`. If it reports conflicts, move the
+conflicting entries aside and rerun.
 
-Home links:
+The installer links `~/.gitconfig.shared` but does not edit `~/.gitconfig`.
+To use the shared settings, add an `[include]` section with
+`path = ~/.gitconfig.shared` before your local overrides in `~/.gitconfig`.
 
-- `.codex`
-- `.claude`
-- `.pi`
-- `.omp` (only the three managed entries below, for both `omp` and `all`)
-- `.gemini` (only the two managed entries below, for both `gemini` and `all`)
-- `.hammerspoon`
-- `.tmux.conf`
-- `.emacs`
-- `.emacs.custom.el`
+## Antigravity and OpenCode
 
-`.config` links:
-
-- `fish`
-- `i3`
-- `karabiner`
-- `kitty`
-- `nnn`
-- `nvim`
-- `opencode` (`opencode.jsonc` and `AGENTS.md`; runtime state stays local)
-- `tmux`
-
-## OMP
-
-OMP follows `.pi`'s layout: `.omp/agent/keybindings.yml` contains the compatible
-editor/selection bindings, while `skills` and `extensions` link to
-`.agents/skills` and `.agents/hooks`. `./.install.sh omp` links these three entries
-into an existing `~/.omp/agent` without replacing the directory or local settings.
-Existing conflicting files or links are refused.
-`./.install.sh all` excludes `.omp` from Stow and runs the same `omp` installer,
-so switching between individual and full installs preserves link ownership.
-
-`Ctrl+P/N` navigate the editor and selections instead of cycling models;
-`Ctrl+J` inserts a newline. Pi's `tui.altScreen.*`, `app.models.toggleProvider`,
-and `app.session.toggleNamedFilter` have no matching actions in OMP 18.4.2 and
-are not copied. OMP's temporary model picker (`Alt+P`) remains available.
-
-`config.yml`, credentials, databases, sessions, caches, and logs remain local
-and are excluded from Git. Restart OMP after installation to load the bindings
-and shared extensions.
-
-## Antigravity
-
-Antigravity follows `.pi` and `.omp`: `.gemini/antigravity-cli/keybindings.json`
-maps `Alt+u/d` half-page scrolling, `Ctrl+P/N` list navigation, and `Ctrl+J`
-newlines while unbinding `subagent.approve_fast` so `Ctrl+K` stays delete-to-end;
-`.gemini/config/skills` links to `.agents/skills`. `./.install.sh gemini` links
-these two entries into `~/.gemini` without replacing local directories, and
-`./.install.sh all` excludes `.gemini` from Stow and runs the same `gemini`
-installer.
-
-`settings.json` (such as `altScreenMode: "always"` and `showThinking: false`),
-OAuth credentials, conversations, databases, caches, and logs remain local and
-are excluded from Git.
-
-## OpenCode
-
-`.config/opencode/opencode.jsonc` is the global OpenCode config.
-`.agents/AGENTS.md` is linked to the standard global instruction path
-`~/.config/opencode/AGENTS.md`, so OpenCode follows the same guidance as the
-other agent CLIs. `./.install.sh opencode` links only those files; credentials,
-`service.json`, and other runtime state under `~/.config/opencode` stay local.
+Antigravity uses the shared skills through `~/.gemini/config/skills`. OpenCode
+uses `~/.config/opencode/opencode.jsonc` and the shared instructions through
+`~/.config/opencode/AGENTS.md`. Other files in those directories stay local.
 
 ## Open paths in a chosen tmux pane
 
