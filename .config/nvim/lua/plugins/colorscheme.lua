@@ -1,4 +1,4 @@
--- Core visual plugins: the colorscheme and a single-line buffer list.
+-- Core visual plugins: the colorscheme and tab bar.
 -- Without a colorscheme, Neovim falls back to the built-in default theme, whose
 -- treesitter group colors are too subtle to notice -- highlighting appears "missing".
 return {
@@ -33,8 +33,9 @@ return {
         event = "VeryLazy",
         opts = {
             options = {
-                mode = "buffers",
-                numbers = "none",
+                mode = "tabs",
+                numbers = "ordinal",
+                show_duplicate_prefix = false,
                 indicator = {
                     style = "none",
                 },
@@ -52,7 +53,6 @@ return {
                 show_tab_indicators = false,
                 separator_style = { "", "" },
                 always_show_bufferline = true,
-                sort_by = "id",
             },
             highlights = {
                 fill = { bg = "#080808" },
