@@ -9,18 +9,8 @@ fish_add_path /Users/bytedance/.local/bin
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 
-# especiallly for emacs's compile-mode
-function rt
-    readtags $argv | awk -F '\t' '{
-        line = $3
-        sub(/;".*/, "", line)
-        print $2 ":" line ":" $1
-    }'
-end
-
 # codex default yolo
 abbr -a codex 'codex --yolo'
-
 
 # Use the local proxy only for Pi and its child processes.
 # function pi
@@ -45,6 +35,7 @@ abbr -a mi 'make install'
 abbr -a mr 'make run'
 
 # uv
+abbr -a p 'python'
 abbr -a ur 'uv run' 
 abbr -a up 'uv pip'
 abbr -a urp 'uv run python3'
@@ -69,9 +60,6 @@ bind \r __execute_with_nvim_default
 # tldr — read pages from local cache (offline, no network needed)
 # pages extracted from tldr-pages.en.zip / tldr-pages.zh.zip under ~/.cache/tldr
 set -Ux TLDR_PAGES_SOURCE_LOCATION "file:///home/Chipen/.cache/tldr/pages"
-
-# clear
-abbr -a c 'clear'
 
 # Chinese manpage /// deprecated
 abbr -a cman 'man -M /usr/local/share/man/zh_CN'
@@ -270,3 +258,6 @@ end
 
 # pi
 abbr -a pi "http_proxy=http://127.0.0.1:$proxy_port https_proxy=http://127.0.0.1:$proxy_port pi"
+
+# proxy
+abbr -a xy "http_proxy=http://127.0.0.1:$proxy_port https_proxy=http://127.0.0.1:$proxy_port"

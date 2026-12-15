@@ -85,19 +85,6 @@ end, save_on_escape_ns)
 
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
--- ───────────────────────────── Navigation (tags, no LSP) ─────────────────────
--- Relies on a tags file generated externally with universal-ctags.
--- Tag lookup uses the default 'tags=./tags;,tags', which searches upward
--- from the current file's directory for the nearest tags file.
-
-local tags = require("config.tags")
-
-map("n", "gd", tags.goto_def, { desc = "Go to definition (tags, fallback native gd)" })
-map("n", "gD", tags.goto_decl, { desc = "Go to declaration (tags, fallback native gD)" })
-map("n", "g]", tags.list_tags, { desc = "List exact tag matches for symbol" })
-map("n", "g[", "<cmd>pop<CR>", { desc = "Pop to previous tag stack position" })
--- <C-t> is Neovim's native tag fallback key; no mapping needed, noted here only.
-
 -- ───────────────────────────── Files ─────────────────────────────────────────
 
 map({ "n", "v" }, "<leader>w", "<cmd>wa<CR>", { desc = "Save all files" })
@@ -186,27 +173,6 @@ end
 
 map("n", "[b", previous_buffer, { desc = "Previous buffer" })
 map("n", "]b", next_buffer, { desc = "Next buffer" })
-for _, motion in ipairs({ { "p", "previous", previous_buffer }, { "n", "next", next_buffer } }) do
-    local key, direction, switch_buffer = unpack(motion)
-    map({ "n", "i", "t" }, "<M-" .. key .. ">", function()
-        if vim.env.TMUX and vim.env.TMUX_PANE and #vim.fn.getbufinfo({ buflisted = 1 }) == 1 then
-            -- Execute the tmux action instead of sending the key back into Neovim.
-            local output = vim.fn.system({
-                "tmux",
-                "run-shell",
-                "-C",
-                "-t",
-                vim.env.TMUX_PANE,
-                direction .. '-window -t "#{session_id}"',
-            })
-            if vim.v.shell_error ~= 0 then
-                vim.notify(vim.trim(output), vim.log.levels.ERROR)
-            end
-        else
-            switch_buffer()
-        end
-    end, { desc = "Switch to " .. direction .. " buffer or tmux window" })
-end
 map("n", "[B", function()
     local bufs = vim.tbl_filter(function(b)
         return vim.bo[b].buflisted

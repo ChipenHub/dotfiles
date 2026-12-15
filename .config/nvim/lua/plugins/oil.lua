@@ -51,8 +51,6 @@ return {
             },
             ["<C-h>"] = false,
             ["<C-s>"] = false,
-            ["<M-v>"] = false,
-            ["<M-s>"] = false,
         },
         columns = {
             "permissions",

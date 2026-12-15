@@ -6,51 +6,6 @@ local function file_window(win)
         and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
 end
 
-function M.split_oil(direction)
-    local source = vim.api.nvim_get_current_win()
-    if vim.api.nvim_win_get_config(source).relative ~= "" then
-        return
-    end
-
-    vim.api.nvim_open_win(vim.api.nvim_get_current_buf(), true, { win = source, split = direction })
-    local oil = require("oil")
-    oil.open(oil.get_current_dir())
-end
-
-function M.cycle_layout()
-    local layout = vim.fn.winlayout()
-    if vim.api.nvim_win_get_config(0).relative ~= "" then
-        return
-    end
-    if layout[1] == "leaf" then
-        if vim.env.TMUX and vim.env.TMUX_PANE then
-            -- Run the tmux action directly; forwarding Alt-Space would loop back here.
-            local output = vim.fn.system({
-                "tmux",
-                "run-shell",
-                "-t",
-                vim.env.TMUX_PANE,
-                '~/.config/tmux/layout-three-panes "#{pane_id}" space "#{socket_path}"',
-            })
-            if vim.v.shell_error ~= 0 then
-                vim.notify(vim.trim(output), vim.log.levels.ERROR)
-            end
-        end
-        return
-    end
-    if #layout[2] ~= 2 or layout[2][1][1] ~= "leaf" or layout[2][2][1] ~= "leaf" then
-        return
-    end
-
-    local first, second = layout[2][1][2], layout[2][2][2]
-    local size = layout[1] == "row" and vim.api.nvim_win_get_width or vim.api.nvim_win_get_height
-    -- Normalize an uneven layout first; one cell of rounding still counts as equal.
-    if math.abs(size(first) - size(second)) <= 1 then
-        vim.fn.win_splitmove(second, first, { vertical = layout[1] == "col", rightbelow = true })
-    end
-    vim.cmd.wincmd("=")
-end
-
 function M.move_window()
     local source = vim.api.nvim_get_current_win()
     if not file_window(source) then

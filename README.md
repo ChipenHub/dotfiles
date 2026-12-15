@@ -1,35 +1,16 @@
 # Dotfiles
 
-## Window controls: Neovim first
+## Window controls
 
-Neovim is the primary workspace. Alt window controls belong to Neovim; tmux offers the same gestures as convenience shortcuts in other programs. `Prefix` (`Ctrl+s`, then the next key within 500ms) always operates tmux directly.
-
-| Keys | In Neovim | In a terminal without Neovim |
-| --- | --- | --- |
-| `Alt+h/j/k/l` | Focus an editor window; at its edge, continue into the neighboring tmux pane | Focus tmux pane |
-| `Alt+H/J/K/L` | Resize by one cell; use tmux when the editor window spans that entire axis | Resize tmux pane by one cell |
-| `Alt+v` | Choose an open buffer for a new right-hand split | Split tmux left/right |
-| `Alt+s` | Choose an open buffer for a new bottom split | Split tmux top/bottom, with 20% below |
-| `Alt+Space` | Equalize two windows, then cycle left/right ↔ top/bottom | Focus tmux pane on the right (80% width) |
-| `Prefix Space` | Focus tmux pane on the right (80% width), bypassing editor windows | Same |
-| `Prefix v/s` | Create a tmux split outside Neovim | Same |
-| `Prefix h/j/k/l` | Focus tmux pane directly, bypassing editor windows | Same |
-
-Editor navigation, resizing, and layout cycling work in Normal, Insert, and Terminal modes. Buffer selection leaves input mode and operates on ordinary file windows. Movement stops at the outer edge rather than wrapping or creating another pane.
-
-`Alt+Space` acts only with two nonfloating windows in the current tab. Uneven windows are first equalized in their current direction; already equal windows switch between left/right and top/bottom. It preserves window order, focus, and buffers. Other window counts and input from floating windows leave the layout unchanged.
-
-`Alt+v/s` lists ordinary listed buffers, most recently used first, with paths and `[+]` for unsaved changes. Choose a number and press Enter; `q` or an empty Enter cancels without splitting. The current file is available as another view. Existing buffers and their unsaved changes are reused; existing windows are not moved. New editor splits divide the available space in half. In Oil, `Alt+v/s` opens the selected entry directly in a right/bottom split.
+Neovim uses native `Ctrl+w` commands for window navigation, resizing, and splits. tmux's Alt shortcuts operate on tmux panes, even when Neovim is running in one.
 
 `Space m` moves the current editor window: choose a target window by its displayed letter, then `h/j/k/l` to place the source left/below/above/right of it. With only one eligible target, selection is automatic. Only ordinary file windows in the current Neovim tab participate; floating windows, terminals, and separate Neovim processes are excluded.
-
-This uses `smart-splits.nvim` v3 and its tmux backend, plus `nvim-window-picker`. The backend's `@pane-is-vim` marker controls Alt forwarding and follows suspend/resume/exit. tmux copy mode handles its own keys instead of forwarding them. Native `Ctrl+w` commands remain available; the old custom Normal-mode `Ctrl+h/j/k/l`, Shift-arrow resizing, and Oil `Ctrl+s/Ctrl+h` split mappings are removed. Insert-mode Emacs editing is unchanged.
 
 Closing is deliberately separate: Neovim `q` closes a view/buffer as described below, while tmux `Prefix x` and `Alt+x` terminate the entire terminal pane, including Neovim if it is running there.
 
 ## tmux shortcut cheat sheet
 
-Based on `.tmux.conf`. `Prefix` = `Ctrl+s`, followed by the next key within **500ms**. `Alt+…` shortcuts need no prefix; uppercase letters mean **Shift** is held. Alt navigation, resizing, splitting, and layout controls defer to Neovim as described above; prefix commands always stay in tmux.
+Based on `.tmux.conf`. `Prefix` = `Ctrl+s`, followed by the next key within **500ms**. `Alt+…` shortcuts need no prefix; uppercase letters mean **Shift** is held.
 
 ### Panes, windows, and sessions
 
@@ -61,7 +42,7 @@ Based on `.tmux.conf`. `Prefix` = `Ctrl+s`, followed by the next key within **50
 | Enter copy mode | `Esc` or `Enter` | `Alt+[` |
 | Paste tmux buffer | `P` | — |
 
-Splits and new windows start in the current Neovim file's directory when Neovim is in the foreground. Unnamed or special buffers, and shells outside Neovim, use the pane's working directory instead. This does not change Neovim's working directory or its `Alt+v/s` editor splits. Pane focus stops at window edges. Closing panes/windows above does not ask for confirmation.
+Splits and new windows start in the current Neovim file's directory when Neovim is in the foreground. Unnamed or special buffers, and shells outside Neovim, use the pane's working directory instead. This does not change Neovim's working directory. Pane focus stops at window edges. Closing panes/windows above does not ask for confirmation.
 
 `Space` works with any pane count that fits the window and no longer cycles layouts. `1–3` computes the same sidebar first unless the current pane already occupies the rightmost 80% width; in that case it uses the visible left-side order from top to bottom. The preview is not displayed. The selected pane gets the bottom 20% of the right column; an existing lower-right pane returns to the sidebar. With just two panes, the resulting top/bottom pair uses the full width. A missing selection or insufficient space leaves the layout unchanged. Focus stays on the original pane.
 
@@ -176,8 +157,7 @@ Based on `.config/nvim/lua/config/keymaps.lua` and `.config/nvim/lua/plugins/`. 
 
 - Shared keys: Insert/command-line Emacs editing, `Space w`, smart `q`, macro recording on `gq`, buffer navigation, tags navigation, and Visual indentation/line movement.
 - `Esc` saves modified named files in Normal, Insert, and Visual modes and clears search highlighting.
-- Normal-mode `Alt+h/j/k/l` and `Alt+H/J/K/L` focus/resize Vim splits; `Alt+v/s` split the current buffer directly. `Alt+p/n` switch buffers, without tmux fallback. Alt keys require terminal support.
-- `-` opens netrw instead of Oil. Neovim-only plugins, floating terminal, window picker/layout cycling, multicursor, and Git shortcuts are not included.
+- `-` opens netrw instead of Oil. Neovim-only plugins, floating terminal, window picker, multicursor, and Git shortcuts are not included.
 
 ## Install / refresh
 
@@ -262,7 +242,7 @@ Run their tests with `python3 -m unittest discover -s .config/tmux/tests -v`.
 
 - Prefix is `C-s` instead of `C-b`; it expires after 500ms. Press `C-s` twice within that window to toggle pane zoom.
 - Pane movement: prefix `h/j/k/l`.
-- Pane resize: `Alt+H/J/K/L`; Alt navigation, resizing, and splitting defer to Neovim when it owns the pane.
+- Pane resize: `Alt+H/J/K/L`.
 - Split with cwd inherited: prefix `s` top/bottom, prefix `v` left/right.
 - New window with cwd inherited: prefix `t`; prefix `c` restarts the current pane.
 - Pane layouts: prefix `Space` focuses a wide right pane for any pane count; `1–3` chooses a lower-right companion; `4/5` equalizes only the current column/row.
@@ -291,7 +271,7 @@ Core behavior:
 Useful keymaps:
 
 - Insert- and command-line-mode Emacs motions: `C-p/C-n/C-f/C-b/C-a/C-e`, `Alt+f/Alt+b` for forward/backward word movement, plus `C-k`, `C-j`, `C-h`, `C-d`. `C-Space` starts visual selection in Insert mode only.
-- Window controls: `Alt+h/j/k/l` focus, `Alt+H/J/K/L` resize, `Alt+v/s` choose a buffer for a split, `Alt+Space` cycle two-window layouts, `Space m` reposition a window. See the Neovim-first window controls above.
+- Window controls: native `Ctrl+w` commands; `Space m` repositions a window.
 - Save all: `<leader>w`.
 - Smart close: `q` saves when needed, then closes the window, buffer, or Neovim depending on context.
 - Macro recording moved to `gq`.
