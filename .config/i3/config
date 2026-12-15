@@ -52,7 +52,7 @@ exec_always --no-startup-id flock -w 2 "$(i3 --get-socketpath).inherit-layout.lo
 tiling_drag modifier titlebar
 
 # start a terminal
-bindsym $mod+Return exec i3-sensible-terminal
+bindsym $mod+Return exec env GLFW_IM_MODULE=ibus i3-sensible-terminal
 
 # kill focused window
 bindsym $mod+Shift+q kill
