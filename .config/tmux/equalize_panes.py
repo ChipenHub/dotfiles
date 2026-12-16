@@ -108,13 +108,16 @@ def equalize(root, pane):
     active = path[-1]
     left, right = border(path, True), border(path, False)
     prev, next_ = neighbor(left, active, True), neighbor(right, active, False)
+
+    def aligned_edges(peer):
+        return sum(a == b for a, b in zip(peer.cross, active.cross))
+
     if prev and next_:
-        prev_aligned, next_aligned = prev.cross == active.cross, next_.cross == active.cross
-        if prev_aligned != next_aligned:
-            if prev_aligned:
-                next_ = None
-            else:
-                prev = None
+        prev_score, next_score = aligned_edges(prev), aligned_edges(next_)
+        if prev_score > next_score:
+            next_ = None
+        elif next_score > prev_score:
+            prev = None
     if not (prev or next_):
         return False
 
