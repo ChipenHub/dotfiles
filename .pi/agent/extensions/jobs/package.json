@@ -1,0 +1,15 @@
+{
+	"name": "pi-jobs-extension",
+	"private": true,
+	"type": "module",
+	"peerDependencies": {
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*",
+		"typebox": "*"
+	},
+	"scripts": {
+		"link": "just link",
+		"check": "just check",
+		"test": "node --test tests/jobs.test.mjs tests/render.test.mjs"
+	}
+}
